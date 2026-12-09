@@ -301,14 +301,21 @@ impl NotificationServer {
                 if vigente != revision {
                     return;
                 }
-                // El mismo camino que el cierre explícito, y no sólo la señal de
-                // D-Bus: si la notificación expiraba antes de que el frontend
-                // reclamara la cola, `take_pending` la mostraba igual — un
-                // cartel que ya había vencido. Y la interfaz nunca se enteraba
-                // de que había que sacarlo.
+                // Sólo se esconde el cartel: se saca de la cola (si expiró
+                // antes de que el frontend la reclamara, `take_pending` la
+                // mostraba igual) y se avisa a la interfaz que lo quite.
+                //
+                // Lo que NO se emite acá es el `NotificationClosed` de D-Bus:
+                // el servidor anuncia la capacidad `persistence`, así que la
+                // notificación no se fue —sigue en el centro—, y mandarle
+                // «expiró» a la aplicación la hace liberar la notificación y
+                // soltar sus acciones. Después, accionar desde el centro
+                // emitía `ActionInvoked` sobre un id que la aplicación ya no
+                // seguía, y el clic no hacía nada. El cierre real va cuando la
+                // persona la acciona (`emit_dismissed`) o la aplicación la
+                // cierra (`CloseNotification`), no al vencer el cartel.
                 crate::banner::drop_pending(id);
                 let _ = app.emit("notification://close", id);
-                emit_closed(id, 1).await;
             });
         }
 
