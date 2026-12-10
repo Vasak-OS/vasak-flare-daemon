@@ -1,7 +1,7 @@
 {
 	"name": "vasak-flare-daemon",
 	"private": true,
-	"version": "0.8.8",
+	"version": "0.8.9",
 	"type": "module",
 	"scripts": {
 		"dev": "bunx --bun vite",
@@ -15,7 +15,7 @@
 	},
 	"dependencies": {
 		"@tailwindcss/vite": "^4.3.5",
-		"@tauri-apps/api": "^2.13.0",
+		"@tauri-apps/api": "~2.12.5",
 		"@tauri-apps/plugin-shell": "^2.6.0",
 		"@vasakgroup/plugin-config-manager": "^2.13.1",
 		"@vasakgroup/plugin-vicons": "^2.2.3",
@@ -27,7 +27,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
 		"@tailwindcss/postcss": "^4.3.5",
-		"@tauri-apps/cli": "^2.13.0",
+		"@tauri-apps/cli": "~2.12.6",
 		"@types/node": "^26.6.11",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"postcss": "^8.5.34",
@@ -40,7 +40,12 @@
 		"bibliotecasAtrasadas": {
 			"pinia": "La 4 es un salto mayor de una biblioteca que usa el taller entero: el resto de las aplicaciones está en pinia 3 y subir sólo ésta parte el vocabulario compartido. Va en su propio PR, coordinado con el resto. config-manager 2.9 acepta las dos, así que ya no frena a nadie.",
 			"typescript": "La 7 es el compilador nativo y no expone la API de JavaScript que lee vue-tsc 3: `vue-tsc --noEmit` se cae con ERR_PACKAGE_PATH_NOT_EXPORTED antes de mirar un archivo. El rango ^5.9.3 no alcanza la 7. Se sube cuando vue-tsc publique soporte para TypeScript 7.",
-			"zbus (crate de Rust)": "Va en la 4. La 5 cambia la API del servidor de D-Bus, que es el corazón de este demonio: `SignalContext` pasa a `SignalEmitter` y `Message::method` a `Message::method_call`, y la compilación se cae. El arreglo es mecánico, pero lo que hay que verificar —que `Notify`, `CloseNotification`, `ActionInvoked` y `NotificationClosed` sigan hablando igual con las aplicaciones— no lo mira ninguna prueba automática. Va en su propio PR, probado con notify-send y una aplicación real en un bus privado."
+			"zbus (crate de Rust)": "Va en la 4. La 5 cambia la API del servidor de D-Bus, que es el corazón de este demonio: `SignalContext` pasa a `SignalEmitter` y `Message::method` a `Message::method_call`, y la compilación se cae. El arreglo es mecánico, pero lo que hay que verificar —que `Notify`, `CloseNotification`, `ActionInvoked` y `NotificationClosed` sigan hablando igual con las aplicaciones— no lo mira ninguna prueba automática. Va en su propio PR, probado con notify-send y una aplicación real en un bus privado.",
+			"@tauri-apps/api": "Va en ~2.12 porque el crate `tauri` no pasa de 2.12.x (los plugins y tauri-build fijan tauri-utils ~2.10), y la prueba tauri-version-alignment y `tauri build` exigen el mismo major.minor entre el crate y el paquete de npm. Se saca cuando salgan los plugins y tauri-build compatibles con tauri 2.13.",
+			"@tauri-apps/cli": "Va junto con @tauri-apps/api y el crate tauri: la 2.13 del CLI corta `tauri build` con tauri 2.12 (found version mismatched tauri packages). Misma condición de salida."
 		}
+	},
+	"overrides": {
+		"@tauri-apps/api": "~2.12.5"
 	}
 }
